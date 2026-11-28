@@ -141,7 +141,7 @@ docker compose pull && docker compose up -d
 docker compose exec server carpathum-server bootstrap --email you@example.com --password '…'
 ```
 
-**Public address:** `https://api-91-192-10-30.sslip.io`. sslip.io resolves that name to the VPS IP `91.192.10.30`, so no DNS setup is needed.
+**Public address:** `https://carpathum.raudev.fyi` (an A record pointing to the VPS IP `91.192.10.30`). The fallback name `api-91-192-10-30.sslip.io` is on the same certificate, but some home routers and ISPs rewrite sslip.io answers, so give apps and people the `raudev.fyi` name.
 
 **HTTPS:** the VPS's existing **host nginx** owns ports 80/443, so **don't** start the `proxy` profile. Add one nginx site for the API instead:
 
@@ -150,8 +150,8 @@ sudo ss -ltn | grep ':8080 '      # must print nothing; otherwise set SERVER_POR
 sudo cp deploy/nginx-snippet.conf /etc/nginx/sites-available/carpathum-api
 sudo ln -s /etc/nginx/sites-available/carpathum-api /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d api-91-192-10-30.sslip.io --redirect   # apt install certbot python3-certbot-nginx
-curl https://api-91-192-10-30.sslip.io/health
+sudo certbot --nginx -d carpathum.raudev.fyi -d api-91-192-10-30.sslip.io --redirect   # apt install certbot python3-certbot-nginx
+curl https://carpathum.raudev.fyi/health
 ```
 
 Change `SERVER_PORT` in `.env` if the other app already uses 8080.

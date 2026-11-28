@@ -1,5 +1,5 @@
 # If your other app already runs Caddy, append this site to ITS Caddyfile.
-api-91-192-10-30.sslip.io {   # <- your API_DOMAIN
+carpathum.raudev.fyi, api-91-192-10-30.sslip.io {   # <- your API_DOMAIN
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8080
 }
