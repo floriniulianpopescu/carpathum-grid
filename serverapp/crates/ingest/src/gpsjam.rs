@@ -84,4 +84,16 @@ mod tests {
         assert_eq!(cells.len(), 1);
         assert_eq!(cells[0].bad, 5);
     }
+
+    /// Hits the real gpsjam.org (run with `cargo test -- --ignored`).
+    /// Guards against the server's gzip Content-Encoding.
+    #[tokio::test]
+    #[ignore]
+    async fn real_gpsjam_day_parses() {
+        let http = reqwest::Client::new();
+        let day = chrono::Utc::now().date_naive() - chrono::Duration::days(2);
+        let black_sea = BBox { min_lon: 27.2, min_lat: 40.8, max_lon: 42.0, max_lat: 47.0 };
+        let cells = fetch_day(&http, DEFAULT_BASE, day, &black_sea).await.unwrap().expect("day published");
+        assert!(cells.len() > 20, "only {} Black Sea cells", cells.len());
+    }
 }

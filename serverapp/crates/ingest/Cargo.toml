@@ -26,3 +26,6 @@ base64.workspace = true
 png.workspace = true
 parking_lot.workspace = true
 anyhow.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
