@@ -1,0 +1,189 @@
+# ───────────── Secrets & environment ─────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+!debug.keystore
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+# Tauri updater / signing keys
+*.key.pub
+tauri-signing*.key
+credentials.json
+secrets/
+
+# ───────────── Rust / Cargo ─────────────
+target/
+**/target/
+**/*.rs.bk
+*.pdb
+# sqlx offline data is meant to be committed; keep .sqlx/ tracked
+
+# ───────────── Bun / Node / JS tooling ─────────────
+node_modules/
+**/node_modules/
+.bun/
+bun-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.pnpm-store/
+.yarn/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.cache/
+.parcel-cache/
+.turbo/
+coverage/
+.nyc_output/
+
+# ───────────── Vite / frontend builds ─────────────
+dist/
+dist-ssr/
+build/
+out/
+.vite/
+*.local
+stats.html
+
+# ───────────── Tauri ─────────────
+**/src-tauri/target/
+**/src-tauri/gen/schemas/
+**/src-tauri/WixTools/
+# Generated Android/iOS projects: regenerate with `tauri android init`
+**/src-tauri/gen/android/.gradle/
+**/src-tauri/gen/android/build/
+**/src-tauri/gen/android/app/build/
+**/src-tauri/gen/android/local.properties
+**/src-tauri/gen/android/**/*.iml
+**/src-tauri/gen/android/.idea/
+**/src-tauri/gen/android/app/src/main/jniLibs/
+**/src-tauri/gen/android/app/tauri.properties
+**/src-tauri/gen/apple/build/
+**/src-tauri/gen/apple/DerivedData/
+**/src-tauri/gen/apple/*.xcodeproj/xcuserdata/
+**/src-tauri/gen/apple/Externals/
+
+# ───────────── Android (general) ─────────────
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# ───────────── Installers / release artifacts ─────────────
+*.msi
+*.exe
+*.nsis.zip
+*.AppImage
+*.deb
+*.rpm
+*.dmg
+*.app.tar.gz
+*.sig
+release/
+releases/
+
+# ───────────── Databases & local data ─────────────
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+pgdata/
+postgres-data/
+data/
+!**/src/**/data/
+uploads/
+# Large geodata / satellite scenes (download, don't commit)
+*.SAFE/
+*.tif
+*.tiff
+*.zip
+*.nc
+*.pmtiles
+*.mbtiles
+
+# ───────────── Python (radar detector / scripts) ─────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ───────────── Arduino / firmware ─────────────
+**/firmware/build/
+*.elf
+*.hex
+*.bin
+
+# ───────────── Deploy / infra ─────────────
+.terraform/
+*.tfstate
+*.tfstate.*
+docker-compose.override.yml
+caddy_data/
+caddy_config/
+
+# ───────────── Logs & temp ─────────────
+logs/
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+tmp/
+temp/
+
+# ───────────── Editors & IDEs ─────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.iml
+*.sublime-workspace
+.fleet/
+.zed/
+.history/
+
+# ───────────── OS files ─────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.directory
+.Trash-*
+
+# ───────────── AI agent tooling ─────────────
+# Vendored skills are reproducible from skills-lock.json
+.agents/
+.claude/skills/
+.claude/settings.local.json
+.claude/worktrees/
+# archify intermediate check files (keep candidate.json + .html diagrams)
+.archify/**/*.browser-check.json
+.archify/**/*.finalize.json
+.archify/**/*.finalize-summary.json
+.archify/**/*.delivery.json
