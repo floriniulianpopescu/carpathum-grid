@@ -7,8 +7,6 @@ import { RiskBadge } from "@/components/badges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,8 +53,6 @@ export function CasesPage() {
         </section>
 
         <section className="space-y-6">
-          <SimulationCard />
-
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Tripwires</CardTitle>
@@ -116,50 +112,6 @@ export function CasesPage() {
         </section>
       </div>
     </ScrollArea>
-  );
-}
-
-/** The sound tripwire is simulated (no real units in the field), so it is off unless switched on here. */
-function SimulationCard() {
-  const { api, me } = useSession();
-  const qc = useQueryClient();
-  const sim = useQuery({ queryKey: ["tripwire-simulation"], queryFn: api.tripwireSimulation, refetchInterval: 60_000 });
-  const canToggle = (me.role === "admin" || me.role === "superadmin") && !me.via_api_key;
-  const toggle = useMutation({
-    mutationFn: (enabled: boolean) => api.setTripwireSimulation(enabled),
-    onSuccess: (s) => {
-      qc.setQueryData(["tripwire-simulation"], s);
-      void qc.invalidateQueries({ queryKey: ["tripwires"] });
-      void qc.invalidateQueries({ queryKey: ["status"] });
-      toast.success(s.enabled ? "Tripwire simulation on: first alert in about 30 s" : "Tripwire simulation off");
-    },
-    onError: (e) => toast.error(String(e)),
-  });
-  const s = sim.data;
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Sound tripwire simulation</CardTitle>
-        <CardDescription>
-          No Kinéis tripwires are planted yet, so their engine-noise alerts can only be simulated. While on, the Sulina unit sends a
-          simulated message every {s?.interval_min ?? "…"} min.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id="tripwire-sim"
-            checked={s?.enabled ?? false}
-            disabled={!s?.available || !canToggle || toggle.isPending}
-            onCheckedChange={(v) => toggle.mutate(v === true)}
-          />
-          <Label htmlFor="tripwire-sim">Enable simulated sound tripwire</Label>
-        </div>
-        {s && !s.available && <p className="text-xs text-muted-foreground">Unavailable: the server reads real Kinéis messages.</p>}
-        {s?.available && !canToggle && <p className="text-xs text-muted-foreground">Only an admin can change this.</p>}
-      </CardContent>
-    </Card>
   );
 }
 

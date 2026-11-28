@@ -43,7 +43,7 @@ cargo run -p server            # serve; all sources mocked; http://127.0.0.1:808
 
 `--demo` creates two organisations, **Demo Insurer** (`analyst@demo.local`) and **Romanian Border Police (demo)** (`officer@demo.local`), both with the same password. It also registers tripwire node 1 on the Sulina branch.
 
-**The sound tripwire is simulated and off by default**, because no real Kinéis units are planted yet. A public-sector admin switches it on with the checkbox on the desktop app's Cases page (or `PUT /v1/tripwires/simulation {"enabled": true}`). The setting is stored in the database and survives restarts. While it's on, node 1 sends a simulated message every `KINEIS_MOCK_INTERVAL_MIN` (20) minutes, the first about 30 s after switching on. It is only available while the Kinéis source is `mock`; real MQTT data is never mixed with simulated alerts.
+**The sound tripwire is simulated and off by default**, because no real Kinéis units are planted yet. A public-sector admin switches it on with the checkbox in the desktop app's **Settings** tab (or `PUT /v1/tripwires/simulation {"enabled": true}`). The setting is stored in the database and survives restarts. While it's on, node 1 sends a simulated message every `KINEIS_MOCK_INTERVAL_MIN` (20) minutes, the first about 30 s after switching on. It is only available while the Kinéis source is `mock`; real MQTT data is never mixed with simulated alerts.
 
 ### What the mock world shows
 

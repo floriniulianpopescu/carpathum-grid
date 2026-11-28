@@ -3,6 +3,7 @@ import { LogOut, Monitor, Moon, Radar, Sun } from "lucide-react";
 import { MapView } from "@/components/map-view";
 import { CasesPage } from "@/components/cases-page";
 import { ReportsPage } from "@/components/reports-page";
+import { SettingsPage } from "@/components/settings-page";
 import { StatusPage } from "@/components/status-page";
 import { VesselPanel } from "@/components/vessel-panel";
 import { VesselSearch } from "@/components/vessel-search";
@@ -27,6 +28,8 @@ export function AppShell({ theme, setTheme, isDark }: { theme: Theme; setTheme: 
   const { me } = useSession();
   const { tab, setTab, selectedMmsi, logout, wsState } = useApp();
   const isPublic = me.org_kind === "public" || me.role === "superadmin";
+  // Settings holds only the tripwire switch for now, which is public-sector and admin-only.
+  const showSettings = isPublic && (me.role === "admin" || me.role === "superadmin");
 
   return (
     <div className="flex h-full flex-col">
@@ -40,6 +43,7 @@ export function AppShell({ theme, setTheme, isDark }: { theme: Theme; setTheme: 
             <TabsTrigger value="reports">Reports</TabsTrigger>
             {isPublic && <TabsTrigger value="cases">Cases</TabsTrigger>}
             <TabsTrigger value="status">Status</TabsTrigger>
+            {showSettings && <TabsTrigger value="settings">Settings</TabsTrigger>}
           </TabsList>
         </Tabs>
         <div className="ml-auto flex items-center gap-3">
@@ -103,6 +107,11 @@ export function AppShell({ theme, setTheme, isDark }: { theme: Theme; setTheme: 
         {tab === "cases" && isPublic && (
           <div className="min-w-0 flex-1">
             <CasesPage />
+          </div>
+        )}
+        {tab === "settings" && showSettings && (
+          <div className="min-w-0 flex-1">
+            <SettingsPage />
           </div>
         )}
         {tab === "status" && (

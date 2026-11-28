@@ -7,7 +7,7 @@ import { LiveSocket, type SocketState } from "@/lib/live-socket";
 import { notify } from "@/lib/notify";
 import { clearSession, loadSession, rememberLogin, saveSession } from "@/lib/session";
 
-export type Tab = "map" | "reports" | "cases" | "status";
+export type Tab = "map" | "reports" | "cases" | "status" | "settings";
 
 type AuthState =
   | { kind: "loading" }
