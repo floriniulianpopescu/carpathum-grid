@@ -1,0 +1,80 @@
+name: desktop
+
+on:
+  push:
+    branches: [main]
+    paths: ["desktopapp/**", ".github/workflows/desktop.yml"]
+    tags: ["desktop-v*"]
+  pull_request:
+    paths: ["desktopapp/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Build Windows + Linux installers and attach them to a draft release"
+        type: boolean
+        default: true
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: desktopapp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run build
+      - name: Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktopapp/src-tauri
+      - run: cargo clippy --locked -- -D warnings
+        working-directory: desktopapp/src-tauri
+
+  installers:
+    needs: check
+    if: startsWith(github.ref, 'refs/tags/desktop-v') || (github.event_name == 'workflow_dispatch' && inputs.release)
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-22.04
+            bundles: deb,appimage
+          - platform: windows-latest
+            bundles: msi,nsis
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktopapp/src-tauri
+      - run: bun install --frozen-lockfile
+        working-directory: desktopapp
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktopapp
+          tauriScript: bun run tauri
+          args: --bundles ${{ matrix.bundles }}
+          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('desktop-build-{0}', github.run_number) }}
+          releaseName: "Carpathum Grid desktop ${{ github.ref_name }}"
+          releaseBody: "Windows (.msi / .exe) and Linux (.deb / .AppImage) installers. Unsigned hackathon build: Windows SmartScreen will warn; choose 'More info' then 'Run anyway'."
+          releaseDraft: true
+          prerelease: false
