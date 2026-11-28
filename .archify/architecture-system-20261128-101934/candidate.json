@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "System overview: national border-monitoring platform",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-system-20261128-101934/system-overview.html",
+    "legend": {
+      "entries": {
+        "external": { "label": "Outside data source / partner" },
+        "backend": { "label": "Platform service" },
+        "database": { "label": "Stored records" },
+        "security": { "label": "Secure access" },
+        "frontend": { "label": "Officer app" }
+      }
+    }
+  },
+  "components": [
+    { "id": "radar", "type": "external", "label": "Satellite radar", "sublabel": "ship detections", "pos": [40, 90], "size": [160, 60] },
+    { "id": "positions", "type": "external", "label": "Ship position feed", "sublabel": "reported positions", "pos": [40, 175], "size": [160, 60] },
+    { "id": "interference", "type": "external", "label": "Interference maps", "sublabel": "daily jamming areas", "pos": [40, 260], "size": [160, 60] },
+    { "id": "tripwires", "type": "external", "icon": "moon", "label": "Riverbank tripwires", "sublabel": "sensor alerts", "pos": [40, 345], "size": [160, 60] },
+
+    { "id": "intake", "type": "backend", "label": "Data intake", "sublabel": "collect + clean", "pos": [300, 170], "size": [160, 140] },
+    { "id": "matching", "type": "backend", "label": "Detection + matching", "sublabel": "dark vessels, mismatches", "pos": [560, 208], "size": [170, 64] },
+    { "id": "verdicts", "type": "backend", "label": "Verdict + risk engine", "sublabel": "jammed / suspicious / dark", "pos": [830, 208], "size": [170, 64], "tag": "plain-language reason" },
+    { "id": "records", "type": "database", "label": "Cases + history", "sublabel": "every vessel's record", "pos": [1100, 208], "size": [160, 64] },
+    { "id": "tuning", "type": "backend", "label": "Rule tuning", "sublabel": "learns from inspections", "pos": [1100, 60], "size": [160, 64] },
+    { "id": "access", "type": "security", "label": "Secure access", "sublabel": "sign-in, roles, audit", "pos": [830, 380], "size": [170, 64] },
+    { "id": "hub", "type": "backend", "label": "Operations hub", "sublabel": "tasks, alerts, map data", "pos": [1100, 380], "size": [160, 64], "tag": "pushes alerts" },
+
+    { "id": "desktop", "type": "frontend", "icon": "person", "label": "Desktop command app", "sublabel": "central bureau (admin)", "pos": [560, 560], "size": [180, 64], "tag": "monitors everything" },
+    { "id": "mobile", "type": "frontend", "icon": "person", "label": "Mobile field app", "sublabel": "stations + patrols (user)", "pos": [830, 560], "size": [170, 64], "tag": "works offline" },
+    { "id": "partners", "type": "external", "icon": "flag", "label": "Other EU countries", "sublabel": "own national instances", "pos": [40, 690], "size": [180, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "National instance (e.g. Romania): data stays in-country", "wraps": ["intake", "matching", "verdicts", "records", "tuning", "access", "hub"] }
+  ],
+  "connections": [
+    { "id": "radar-intake", "from": "radar", "to": "intake", "label": "detections" },
+    { "id": "positions-intake", "from": "positions", "to": "intake", "label": "positions" },
+    { "id": "interference-intake", "from": "interference", "to": "intake", "label": "jam areas", "variant": "dashed" },
+    { "id": "tripwires-intake", "from": "tripwires", "to": "intake", "label": "night alerts", "variant": "dashed" },
+    { "id": "intake-matching", "from": "intake", "to": "matching", "label": "observations", "variant": "emphasis" },
+    { "id": "matching-verdicts", "from": "matching", "to": "verdicts", "label": "anomalies", "variant": "emphasis" },
+    { "id": "verdicts-records", "from": "verdicts", "to": "records", "label": "cases", "variant": "emphasis" },
+    { "id": "records-tuning", "from": "records", "to": "tuning", "label": "inspection outcomes", "variant": "dashed" },
+    { "id": "tuning-verdicts", "from": "tuning", "to": "verdicts", "label": "updated rules", "variant": "dashed" },
+    { "id": "records-hub", "from": "records", "to": "hub", "label": "cases + history", "variant": "emphasis" },
+    { "id": "access-hub", "from": "access", "to": "hub", "label": "role-checked", "variant": "security" },
+    { "id": "desktop-access", "from": "desktop", "to": "access", "label": "admin: monitor, assign", "variant": "security" },
+    { "id": "mobile-access", "from": "mobile", "to": "access", "label": "user: tasks, results", "variant": "security" },
+    { "id": "hub-partners", "from": "hub", "to": "partners", "label": "approved alerts only" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two kinds of officers",
+      "items": [
+        "Admins at the central bureau use the desktop app: full map, every case, patrol assignment, rules and user management",
+        "Users at smaller stations or on patrol use the mobile app: cases assigned to them, nearby alerts, inspection results"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Working in the field",
+      "items": [
+        "The hub pushes new alerts and tasks to the right station or patrol",
+        "Inspection results are kept on the phone without signal and sent once it reconnects"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Ready for other EU countries",
+      "items": [
+        "Each country runs its own instance, so its data stays under national control",
+        "Language, border areas (coast or river), roles and rules are configured per country",
+        "Countries share only the alerts they approve, not raw records"
+      ]
+    }
+  ]
+}

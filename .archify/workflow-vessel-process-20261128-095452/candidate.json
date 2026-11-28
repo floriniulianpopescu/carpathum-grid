@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "From sightings to inspections: how suspicious vessels are found",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-vessel-process-20261128-095452/vessel-process.html",
+    "legend": {
+      "entries": {
+        "external": { "label": "Incoming evidence" },
+        "backend": { "label": "Analysis step" },
+        "security": { "label": "Decision point" },
+        "database": { "label": "Vessel record" },
+        "messagebus": { "label": "Verdict for the officer" },
+        "frontend": { "label": "Duty officer action" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "evidence", "label": "What we observe" },
+    { "id": "analysis", "label": "What we work out" },
+    { "id": "cases", "label": "What we conclude" },
+    { "id": "officer", "label": "What the duty officer does" }
+  ],
+  "phases": [
+    { "id": "observe", "label": "Observe", "fromCol": 0, "toCol": 1 },
+    { "id": "explain", "label": "Explain anomalies", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "act", "label": "Act + learn", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["radar", "match", "anomaly", "link", "verdict", "decide", "outcome", "tune"],
+  "nodes": [
+    { "id": "radar", "lane": "evidence", "col": 0, "type": "external", "icon": "flag", "label": "Radar sightings", "sublabel": "ships actually seen at sea", "tag": "every few days" },
+    { "id": "ais", "lane": "evidence", "col": 1, "type": "external", "label": "Reported positions", "sublabel": "where ships say they are" },
+    { "id": "jammap", "lane": "evidence", "col": 2, "type": "external", "label": "Interference maps", "sublabel": "known jamming areas" },
+    { "id": "tripwire", "lane": "evidence", "col": 3, "type": "external", "icon": "moon", "label": "Riverbank tripwires", "sublabel": "engine noise at night", "tag": "alert in minutes" },
+
+    { "id": "match", "lane": "analysis", "col": 1, "type": "backend", "label": "Compare sightings", "sublabel": "seen vs. reported" },
+    { "id": "anomaly", "lane": "analysis", "col": 2, "type": "security", "icon": "decision", "label": "Jamming or spoofing?", "sublabel": "whole area vs. one ship" },
+    { "id": "link", "lane": "analysis", "col": 3, "type": "backend", "label": "Link into one case", "sublabel": "same time and place" },
+    { "id": "tune", "lane": "analysis", "col": 5, "type": "backend", "label": "Tune the rules", "sublabel": "learn from outcomes" },
+
+    { "id": "history", "lane": "cases", "col": 3, "type": "database", "label": "Vessel history", "sublabel": "times dark, jammed, suspicious" },
+    { "id": "verdict", "lane": "cases", "col": 4, "type": "messagebus", "label": "Verdict + risk level", "sublabel": "normal / jammed / suspicious / dark", "tag": "plain-language reason" },
+
+    { "id": "decide", "lane": "officer", "col": 4, "type": "frontend", "icon": "person", "label": "Send patrol or inspect", "sublabel": "focus on real threats" },
+    { "id": "outcome", "lane": "officer", "col": 5, "type": "frontend", "icon": "success", "label": "Mark the result", "sublabel": "clear or violation" }
+  ],
+  "edges": [
+    { "id": "radar-match", "from": "radar", "to": "match", "label": "seen ships", "variant": "emphasis" },
+    { "id": "ais-match", "from": "ais", "to": "match", "label": "reports" },
+    { "id": "match-anomaly", "from": "match", "to": "anomaly", "label": "position mismatch", "variant": "emphasis" },
+    { "id": "jammap-anomaly", "from": "jammap", "to": "anomaly", "label": "backup evidence", "variant": "dashed", "role": "branch" },
+    { "id": "anomaly-link", "from": "anomaly", "to": "link", "label": "dark + suspicious" },
+    { "id": "tripwire-link", "from": "tripwire", "to": "link", "label": "night alert", "variant": "dashed", "role": "branch" },
+    { "id": "link-verdict", "from": "link", "to": "verdict", "label": "raise risk", "variant": "emphasis" },
+    { "id": "history-verdict", "from": "history", "to": "verdict", "label": "repeat offender", "role": "branch" },
+    { "id": "verdict-decide", "from": "verdict", "to": "decide", "label": "map + explanation", "variant": "emphasis" },
+    { "id": "decide-outcome", "from": "decide", "to": "outcome", "label": "inspect" },
+    { "id": "outcome-tune", "from": "outcome", "to": "tune", "label": "feedback", "variant": "dashed", "role": "return" }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Two kinds of problems",
+      "items": [
+        "Dark vessel: seen by radar but sending no position",
+        "Position mismatch: reported position differs from where radar sees the ship"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Jamming vs. spoofing",
+      "items": [
+        "Jamming: many ships in one area jump or freeze together, so they are likely innocent",
+        "Spoofing: one ship drifts while its neighbours stay normal, so it is likely deliberate"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Dark is not guilty",
+      "items": [
+        "Many dark vessels are legal, so each one gets a verdict with a reason instead of a raw alarm",
+        "Every vessel keeps a history and every inspection result sharpens the rules"
+      ]
+    }
+  ]
+}

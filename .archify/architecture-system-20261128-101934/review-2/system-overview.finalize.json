@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "skipped",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-28T08:22:28.723Z",
+  "specification": {
+    "path": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/candidate.json",
+    "sha256": "5e061e1cf57c16d75a5c696c3c116ffcd7ec2ab847ab388d1adcae62a1bde0ce",
+    "bytes": 5665
+  },
+  "artifact": {
+    "path": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+    "sha256": "3a8aad286fdc4dba06e1565ff3297c6693bf1f4ccdc8a7ba28f5937ac89b4ebd",
+    "bytes": 959576
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/usr/bin/node",
+        "/home/iulian/Projects/carpathum-grid/.claude/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/candidate.json",
+        "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "5e061e1cf57c16d75a5c696c3c116ffcd7ec2ab847ab388d1adcae62a1bde0ce",
+          "bytes": 5665
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1181,
+      "command": [
+        "/usr/bin/node",
+        "/home/iulian/Projects/carpathum-grid/.claude/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/candidate.json",
+        "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "bedf55ca-b265-45f3-8dfd-9cf1dd8e7f5a",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/candidate.json",
+        "output": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+        "specification": {
+          "sha256": "5e061e1cf57c16d75a5c696c3c116ffcd7ec2ab847ab388d1adcae62a1bde0ce",
+          "bytes": 5665
+        },
+        "artifact": {
+          "sha256": "3a8aad286fdc4dba06e1565ff3297c6693bf1f4ccdc8a7ba28f5937ac89b4ebd",
+          "bytes": 959576
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 444,
+      "command": [
+        "/usr/bin/node",
+        "/home/iulian/Projects/carpathum-grid/.claude/skills/archify/bin/archify.mjs",
+        "check",
+        "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+        "artifact": {
+          "sha256": "3a8aad286fdc4dba06e1565ff3297c6693bf1f4ccdc8a7ba28f5937ac89b4ebd",
+          "bytes": 959576
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 52.9,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 7.500000000000002,
+            "maxBends": 1,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 50,
+            "minInteriorSegmentPx": null,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 30,
+            "emptyTopRatio": 0.037,
+            "occupiedTop": 30,
+            "viewBoxTop": 0,
+            "canvasHeight": 818,
+            "typicalNodeHeight": 64,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1108.3333333333335,
+            "actualBudgetPx": 1108.3333333333335,
+            "actualReaderWidth": 1138.3333333333335,
+            "desiredReaderWidth": 1138.3333333333335,
+            "viewportCap": 1376,
+            "limit": "source-size",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "verdicts"
+            },
+            "minimumSourceTextPx": 9,
+            "minimumProjectedTextPx": 7.500000000000002,
+            "semanticTextCount": 43
+          },
+          "issues": [
+            {
+              "severity": "info",
+              "code": "composition/label-arrowhead-mask",
+              "label": "night alerts",
+              "labelRelationship": {
+                "id": "tripwires-intake",
+                "from": "tripwires",
+                "to": "intake",
+                "label": "night alerts",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "otherRelationship": {
+                "id": "tripwires-intake",
+                "from": "tripwires",
+                "to": "intake",
+                "label": "night alerts",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "labelRect": {
+                "x": 346.2,
+                "y": 322.5,
+                "width": 67.6,
+                "height": 14
+              },
+              "detail": "Label \"night alerts\" covers an arrowhead of relationship id \"tripwires-intake\" (\"tripwires\" -> \"intake\")."
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "bedf55ca-b265-45f3-8dfd-9cf1dd8e7f5a"
+      }
+    },
+    "browser-check": {
+      "status": "skipped",
+      "exitCode": 2,
+      "durationMs": 55,
+      "command": [
+        "/usr/bin/node",
+        "/home/iulian/Projects/carpathum-grid/.claude/skills/archify/bin/archify.mjs",
+        "browser-check",
+        "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/review-2"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "skipped",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "bedf55ca-b265-45f3-8dfd-9cf1dd8e7f5a",
+        "artifact": {
+          "path": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+          "sha256": "3a8aad286fdc4dba06e1565ff3297c6693bf1f4ccdc8a7ba28f5937ac89b4ebd",
+          "bytes": 959576
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "unavailable",
+          "executable": null
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/chrome-unavailable",
+            "severity": "warning",
+            "message": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path.",
+            "subject": {
+              "artifact": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html"
+            },
+            "evidence": {
+              "executable": null
+            },
+            "supportedFixes": [
+              "set ARCHIFY_CHROME to a Chrome/Chromium executable (or Microsoft Edge) and rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "skipped",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "readability": {
+          "status": "skipped",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/review-2",
+          "receipt": "system-overview.browser-check.json",
+          "files": []
+        },
+        "error": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/chrome-unavailable",
+      "severity": "warning",
+      "message": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path.",
+      "subject": {
+        "artifact": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html"
+      },
+      "evidence": {
+        "executable": null
+      },
+      "supportedFixes": [
+        "set ARCHIFY_CHROME to a Chrome/Chromium executable (or Microsoft Edge) and rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/review-2/system-overview.finalize.json",
+    "summaryReceipt": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/review-2/system-overview.finalize-summary.json",
+    "browserCheckReceipt": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/review-2/system-overview.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-28T08:22:30.675Z",
+  "durationMs": 1952,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-28T07:55:14.402Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "skipped",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/candidate.json",
+    "sha256": "e7c9ba47fa666724662cb35adedb1b50fdc4bb9b9f80ea55deb19490ee092409",
+    "bytes": 6942
+  },
+  "artifact": {
+    "path": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html",
+    "sha256": "22df4ec211574e883be592a54c1c19698bbe3949a4cf2dcecee07a4efadf37c2",
+    "bytes": 967716
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "skipped"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/chrome-unavailable",
+      "severity": "warning",
+      "message": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path.",
+      "subject": {
+        "artifact": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.html"
+      },
+      "evidence": {
+        "executable": null
+      },
+      "supportedFixes": [
+        "set ARCHIFY_CHROME to a Chrome/Chromium executable (or Microsoft Edge) and rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.finalize.json",
+    "summaryReceipt": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.finalize-summary.json",
+    "browserCheckReceipt": "/home/iulian/Projects/carpathum-grid/.archify/architecture-system-20261128-101934/system-overview.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.2",
+    "availableVersion": "3.3.2",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-28T07:55:14.402Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 13709,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}
