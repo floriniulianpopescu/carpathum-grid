@@ -1,0 +1,71 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "EUPL-1.2"
+publish = false
+
+[workspace.dependencies]
+# internal
+domain = { path = "crates/domain" }
+kineis-codec = { path = "crates/kineis-codec" }
+engine = { path = "crates/engine" }
+store = { path = "crates/store" }
+ingest = { path = "crates/ingest" }
+api = { path = "crates/api" }
+
+# async + web
+tokio = { version = "1.44", features = ["rt-multi-thread", "macros", "sync", "time", "signal", "net", "fs", "io-util"] }
+axum = { version = "0.8", features = ["ws", "macros"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "compression-gzip", "compression-br", "trace", "timeout", "request-id", "limit"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+
+# data
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "chrono", "uuid", "json"] }
+
+# openapi
+utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
+utoipa-scalar = { version = "0.3", features = ["axum"] }
+
+# clients
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+rumqttc = "0.24"
+
+# auth
+argon2 = { version = "0.5", features = ["std"] }
+jsonwebtoken = "9"
+sha2 = "0.10"
+rand = "0.8"
+
+# misc
+h3o = "0.7"
+png = "0.17"
+hex = "0.4"
+base64 = "0.22"
+thiserror = "2"
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+dotenvy = "0.15"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+parking_lot = "0.12"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+debug = false
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,13 @@
+# Automatic HTTPS (Let's Encrypt) for the API, e.g. api-91-192-10-30.sslip.io
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:8080 {
+		# WebSockets (/v1/ws) work through reverse_proxy out of the box.
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}

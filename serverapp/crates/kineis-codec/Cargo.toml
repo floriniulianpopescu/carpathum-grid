@@ -1,0 +1,11 @@
+[package]
+name = "kineis-codec"
+description = "Encode/decode the 23-byte Carpathum Grid tripwire payload sent over Kinéis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hex.workspace = true
+thiserror.workspace = true

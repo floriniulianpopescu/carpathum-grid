@@ -1,0 +1,33 @@
+[package]
+name = "server"
+description = "Carpathum Grid server binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "carpathum-server"
+path = "src/main.rs"
+
+[dependencies]
+domain.workspace = true
+engine.workspace = true
+store.workspace = true
+ingest.workspace = true
+api.workspace = true
+kineis-codec.workspace = true
+tokio.workspace = true
+axum.workspace = true
+futures-util.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+clap.workspace = true
+dotenvy.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+parking_lot.workspace = true
+reqwest.workspace = true
+rand.workspace = true
