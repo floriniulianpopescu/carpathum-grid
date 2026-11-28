@@ -1,11 +1,15 @@
 use std::sync::OnceLock;
 
-use axum::{routing::get, Json, Router};
+use axum::{
+    http::header,
+    response::{Html, IntoResponse},
+    routing::get,
+    Json, Router,
+};
 use utoipa::{
     openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme},
     Modify, OpenApi,
 };
-use utoipa_scalar::{Scalar, Servable};
 
 use crate::{routes::*, AppState};
 
@@ -58,6 +62,29 @@ pub fn spec() -> &'static utoipa::openapi::OpenApi {
     SPEC.get_or_init(ApiDoc::openapi)
 }
 
+/// Interactive docs (Scalar). The bundle version is pinned: unpinned "latest"
+/// changed its embedding API and rendered a blank page.
+const DOCS_HTML: &str = r#"<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carpathum Grid API</title>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Enable JavaScript to view the API reference, or read <a href="/openapi.json">/openapi.json</a>.</noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.70.0/dist/browser/standalone.js"></script>
+  <script>
+    Scalar.createApiReference('#app', { url: '/openapi.json', persistAuth: true });
+  </script>
+</body>
+</html>"#;
+
+async fn docs() -> impl IntoResponse {
+    ([(header::CACHE_CONTROL, "no-cache")], Html(DOCS_HTML))
+}
+
 pub fn router() -> Router<AppState> {
-    Router::new().route("/openapi.json", get(|| async { Json(spec().clone()) })).merge(Scalar::with_url("/docs", spec().clone()))
+    Router::new().route("/openapi.json", get(|| async { Json(spec().clone()) })).route("/docs", get(docs))
 }
