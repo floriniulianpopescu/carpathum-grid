@@ -143,9 +143,16 @@ docker compose exec server carpathum-server bootstrap --email you@example.com --
 
 **Public address:** `https://api-91-192-10-30.sslip.io`. sslip.io resolves that name to the VPS IP `91.192.10.30`, so no DNS setup is needed.
 
-**HTTPS:** the VPS already has a reverse proxy for the other app, so **don't** start the `proxy` profile. Add one site to the existing proxy instead, pointing at `127.0.0.1:8080`:
-- for Caddy, use `deploy/Caddyfile.existing-proxy` (the certificate is automatic)
-- for nginx, use `deploy/nginx-snippet.conf` plus `sudo certbot --nginx -d api-91-192-10-30.sslip.io`
+**HTTPS:** the VPS's existing **host nginx** owns ports 80/443, so **don't** start the `proxy` profile. Add one nginx site for the API instead:
+
+```bash
+sudo ss -ltn | grep ':8080 '      # must print nothing; otherwise set SERVER_PORT and edit proxy_pass
+sudo cp deploy/nginx-snippet.conf /etc/nginx/sites-available/carpathum-api
+sudo ln -s /etc/nginx/sites-available/carpathum-api /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d api-91-192-10-30.sslip.io --redirect   # apt install certbot python3-certbot-nginx
+curl https://api-91-192-10-30.sslip.io/health
+```
 
 Change `SERVER_PORT` in `.env` if the other app already uses 8080.
 
