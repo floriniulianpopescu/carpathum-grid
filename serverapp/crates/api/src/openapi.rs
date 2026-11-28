@@ -31,7 +31,7 @@ use crate::{routes::*, AppState};
         vessels::search, vessels::get, vessels::track, vessels::events, vessels::history,
         map::live, map::events, map::event, map::interference, map::detections, map::radar_check,
         reports::create, reports::list, reports::get, reports::outcome,
-        tripwires::list, tripwires::upsert, tripwires::alerts, tripwires::inject,
+        tripwires::list, tripwires::upsert, tripwires::alerts, tripwires::inject, tripwires::get_simulation, tripwires::set_simulation,
         tripwires::cases, tripwires::case, tripwires::update_case, tripwires::case_outcome,
         rules::get, rules::put, rules::outcomes,
     ),

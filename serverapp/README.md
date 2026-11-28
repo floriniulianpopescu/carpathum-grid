@@ -43,6 +43,8 @@ cargo run -p server            # serve; all sources mocked; http://127.0.0.1:808
 
 `--demo` creates two organisations, **Demo Insurer** (`analyst@demo.local`) and **Romanian Border Police (demo)** (`officer@demo.local`), both with the same password. It also registers tripwire node 1 on the Sulina branch.
 
+**The sound tripwire is simulated and off by default**, because no real Kinéis units are planted yet. A public-sector admin switches it on with the checkbox on the desktop app's Cases page (or `PUT /v1/tripwires/simulation {"enabled": true}`). The setting is stored in the database and survives restarts. While it's on, node 1 sends a simulated message every `KINEIS_MOCK_INTERVAL_MIN` (20) minutes, the first about 30 s after switching on. It is only available while the Kinéis source is `mock`; real MQTT data is never mixed with simulated alerts.
+
 ### What the mock world shows
 
 | Vessel | Behaviour | Expected verdict |
@@ -50,7 +52,7 @@ cargo run -p server            # serve; all sources mocked; http://127.0.0.1:808
 | `DANUBE TRADER`, `MARE NIGRUM`, … (8 ships) | jammed **together** every 30 min, teleported to Gelendzhik airport | **jammed** (victims), low risk |
 | `OCEAN VOYAGER` (626000123) | spoofs its position 55 km away, alone, 3 h of every 6 h | **suspicious** + radar mismatch, critical |
 | `SEA FALCON` (620999777) | stops AIS for 80 min of every 3 h while neighbours keep broadcasting | **dark** |
-| unnamed vessel off Sulina | never broadcasts AIS; only radar sees it | dark radar target, linked with tripwire alerts into a **high**-risk case |
+| unnamed vessel off Sulina | never broadcasts AIS; only radar sees it | dark radar target; linked with tripwire alerts into a **high**-risk case while the tripwire simulation is on |
 
 Mock Sentinel-1 "passes" happen every `MOCK_RADAR_INTERVAL_H` (3 h). They see the *true* positions, so radar contradicts the liar's reported position.
 
@@ -84,7 +86,7 @@ Authentication works three ways:
 | vessels | `GET /v1/vessels?q=`, `/v1/vessels/{mmsi}`, `/track`, `/events`, `/history` |
 | map | `GET /v1/map/live` (from memory), `/v1/events`, `/v1/interference`, `/v1/radar/detections`, `/v1/radar/checks/{id}` |
 | reports | `POST /v1/reports {mmsi, from?, to?}` returns 202 at once; then `report_ready` over WebSocket. `GET /v1/reports[/{id}]`, `POST /v1/reports/{id}/outcome` |
-| public sector | `/v1/tripwires`, `/v1/tripwires/alerts`, `POST /v1/tripwires/messages` (inject a hex payload), `/v1/cases`, `PATCH /v1/cases/{id}` (assign a patrol), `POST /v1/cases/{id}/outcome` |
+| public sector | `/v1/tripwires`, `GET/PUT /v1/tripwires/simulation` (switch the simulated tripwire on/off), `/v1/tripwires/alerts`, `POST /v1/tripwires/messages` (inject a hex payload), `/v1/cases`, `PATCH /v1/cases/{id}` (assign a patrol), `POST /v1/cases/{id}/outcome` |
 | tuning | `GET/PUT /v1/rules`, `GET /v1/rules/outcomes` |
 | real time | `GET /v1/ws?token=…`: events `positions`, `event_classified`, `tripwire_alert`, `case_updated`, `report_ready`, `radar_check_done`. Send `{"op":"subscribe","positions":true,"bbox":[minLon,minLat,maxLon,maxLat]}` to receive live positions |
 

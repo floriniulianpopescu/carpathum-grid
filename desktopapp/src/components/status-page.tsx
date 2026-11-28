@@ -30,7 +30,7 @@ export function StatusPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Data sources</CardTitle>
-                <CardDescription>"mock" means the server is simulating that source because no credentials are configured.</CardDescription>
+                <CardDescription>"mock" means the server is simulating that source because no credentials are configured. The tripwire simulation is switched on or off on the Cases page.</CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-2">
                 <Source name="AIS positions" value={s.sources.ais} />

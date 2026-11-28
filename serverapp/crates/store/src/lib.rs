@@ -78,6 +78,25 @@ impl Store {
         Ok(())
     }
 
+    /// A runtime switch from `app_settings` (None if never set).
+    pub async fn setting<T: serde::de::DeserializeOwned>(&self, key: &str) -> Result<Option<T>> {
+        let row: Option<(serde_json::Value,)> = sqlx::query_as("SELECT value FROM app_settings WHERE key = $1").bind(key).fetch_optional(&self.pool).await?;
+        Ok(row.and_then(|(v,)| serde_json::from_value(v).ok()))
+    }
+
+    pub async fn set_setting<T: serde::Serialize>(&self, key: &str, value: &T, by: Option<Uuid>) -> Result<()> {
+        sqlx::query(
+            "INSERT INTO app_settings (key, value, updated_by) VALUES ($1, $2, $3)
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()",
+        )
+        .bind(key)
+        .bind(sqlx::types::Json(value))
+        .bind(by)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
     pub async fn audit(&self, org: Option<Uuid>, user: Option<Uuid>, key: Option<Uuid>, action: &str, target: Option<&str>, details: serde_json::Value) {
         let r = sqlx::query("INSERT INTO audit_log (org_id, user_id, api_key_id, action, target, details) VALUES ($1,$2,$3,$4,$5,$6)")
             .bind(org)

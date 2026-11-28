@@ -14,6 +14,7 @@ export type Tripwire = S["Tripwire"];
 export type TripwireAlert = S["TripwireAlert"];
 export type InterferenceLayer = S["InterferenceLayer"];
 export type Status = S["Status"];
+export type SimulationState = S["SimulationState"];
 export type Me = S["Me"];
 export type TokenResponse = S["TokenResponse"];
 export type Verdict = S["Verdict"];
@@ -178,5 +179,7 @@ export class Api {
     this.req<Case>("POST", `/v1/cases/${id}/outcome`, { body: { outcome, note: note || null } });
   tripwires = () => this.req<Tripwire[]>("GET", "/v1/tripwires");
   alerts = () => this.req<TripwireAlert[]>("GET", "/v1/tripwires/alerts", { query: { limit: 200 } });
+  tripwireSimulation = () => this.req<SimulationState>("GET", "/v1/tripwires/simulation");
+  setTripwireSimulation = (enabled: boolean) => this.req<SimulationState>("PUT", "/v1/tripwires/simulation", { body: { enabled } });
   users = () => this.req<UserDto[]>("GET", "/v1/users");
 }

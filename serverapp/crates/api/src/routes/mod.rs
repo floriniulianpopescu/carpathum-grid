@@ -52,6 +52,7 @@ pub fn router() -> Router<AppState> {
         .route("/v1/reports/{id}/outcome", post(reports::outcome))
         // Kinéis tripwires and cases (public sector)
         .route("/v1/tripwires", get(tripwires::list))
+        .route("/v1/tripwires/simulation", get(tripwires::get_simulation).put(tripwires::set_simulation))
         .route("/v1/tripwires/{node_id}", put(tripwires::upsert))
         .route("/v1/tripwires/alerts", get(tripwires::alerts))
         .route("/v1/tripwires/messages", post(tripwires::inject))

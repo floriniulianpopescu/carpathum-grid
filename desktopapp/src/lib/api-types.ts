@@ -448,6 +448,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tripwires/simulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the simulated sound tripwire is sending alerts. */
+        get: operations["get_tripwire_simulation"];
+        /**
+         * Switch the simulated sound tripwire on or off (admin). We have no real units in the
+         *     field, so tripwire alerts and cases only appear while this is on. Persists across restarts.
+         */
+        put: operations["set_tripwire_simulation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tripwires/{node_id}": {
         parameters: {
             query?: never;
@@ -909,6 +930,19 @@ export interface components {
         RiskLevel: "low" | "medium" | "high" | "critical";
         /** @enum {string} */
         Role: "viewer" | "analyst" | "admin" | "superadmin";
+        SetSimulation: {
+            enabled: boolean;
+        };
+        SimulationState: {
+            /** @description False when the server reads real Kinéis messages (MQTT) or has tripwires disabled. */
+            available: boolean;
+            enabled: boolean;
+            /**
+             * Format: int64
+             * @description Minutes between simulated messages.
+             */
+            interval_min: number;
+        };
         Sources: {
             ais: string;
             gpsjam: string;
@@ -1860,6 +1894,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_tripwire_simulation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationState"];
+                };
+            };
+        };
+    };
+    set_tripwire_simulation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSimulation"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationState"];
+                };
             };
         };
     };

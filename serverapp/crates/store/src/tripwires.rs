@@ -139,6 +139,11 @@ impl Store {
         Ok(rows.into_iter().map(Into::into).collect())
     }
 
+    pub async fn set_tripwire_active(&self, node_id: i32, active: bool) -> Result<()> {
+        sqlx::query("UPDATE tripwires SET active = $2 WHERE node_id = $1").bind(node_id).bind(active).execute(&self.pool).await?;
+        Ok(())
+    }
+
     pub async fn upsert_tripwire(&self, node_id: i32, name: &str, lat: f64, lon: f64, active: bool) -> Result<Tripwire> {
         sqlx::query(
             "INSERT INTO tripwires (id, node_id, name, lat, lon, active) VALUES ($1, $2, $3, $4, $5, $6)

@@ -52,7 +52,11 @@ pub async fn status(State(s): State<AppState>, _p: Principal) -> ApiResult<Json<
         sources: Sources {
             ais: s.info.ais_source.clone(),
             radar: s.info.radar_source.clone(),
-            kineis: s.info.kineis_source.clone(),
+            kineis: match (s.tripwire_sim.available, s.tripwire_sim.is_enabled()) {
+                (true, true) => "mock (simulation on)".into(),
+                (true, false) => "mock (simulation off)".into(),
+                _ => s.info.kineis_source.clone(),
+            },
             gpsjam: s.info.gpsjam_source.clone(),
         },
         area: s.info.area,

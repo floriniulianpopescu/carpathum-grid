@@ -23,7 +23,7 @@ use tower_http::{
     trace::TraceLayer,
 };
 
-pub use state::{AppState, AuthConfig, Jobs, RadarJob, ServerInfo};
+pub use state::{AppState, AuthConfig, Jobs, RadarJob, ServerInfo, TripwireSimulation};
 
 pub fn router(state: AppState, cors_origins: &[String]) -> Router {
     let origins: Vec<HeaderValue> = cors_origins.iter().filter_map(|o| o.parse().ok()).collect();

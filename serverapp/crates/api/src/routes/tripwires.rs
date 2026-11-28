@@ -6,7 +6,7 @@ use axum::{
 use base64::Engine;
 use chrono::{DateTime, Utc};
 use domain::{Case, CaseStatus, Outcome, Role, Tripwire, TripwireAlert, WsEvent};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -14,7 +14,7 @@ use uuid::Uuid;
 use crate::{
     auth::Principal,
     error::{ApiError, ApiResult},
-    AppState,
+    AppState, TripwireSimulation,
 };
 
 /// Registered Kinéis tripwire units.
@@ -93,6 +93,70 @@ fn hex_decode(s: &str) -> ApiResult<Vec<u8>> {
         return Err(ApiError::BadRequest("invalid hex".into()));
     }
     (0..clean.len()).step_by(2).map(|i| u8::from_str_radix(&clean[i..i + 2], 16).map_err(|_| ApiError::BadRequest("invalid hex".into()))).collect()
+}
+
+// ───────────── simulation ─────────────
+
+/// Register the simulated unit if missing (inactive until the simulation is switched on).
+pub async fn ensure_sim_tripwire(store: &store::Store) -> store::Result<()> {
+    if !store.tripwires().await?.iter().any(|t| t.node_id == TripwireSimulation::NODE_ID) {
+        let (lat, lon) = ingest::mock::TRIPWIRE;
+        store.upsert_tripwire(TripwireSimulation::NODE_ID, "Sulina branch (simulated)", lat, lon, false).await?;
+    }
+    Ok(())
+}
+
+/// Show the simulated unit as active exactly while the simulation runs.
+pub async fn sync_sim_tripwire(store: &store::Store, enabled: bool) -> store::Result<()> {
+    if enabled {
+        ensure_sim_tripwire(store).await?;
+    }
+    store.set_tripwire_active(TripwireSimulation::NODE_ID, enabled).await?;
+    Ok(())
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct SimulationState {
+    /// False when the server reads real Kinéis messages (MQTT) or has tripwires disabled.
+    pub available: bool,
+    pub enabled: bool,
+    /// Minutes between simulated messages.
+    pub interval_min: u64,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct SetSimulation {
+    pub enabled: bool,
+}
+
+fn sim_state(s: &AppState) -> SimulationState {
+    let t = &s.tripwire_sim;
+    SimulationState { available: t.available, enabled: t.is_enabled(), interval_min: t.interval_min }
+}
+
+/// Whether the simulated sound tripwire is sending alerts.
+#[utoipa::path(get, operation_id = "get_tripwire_simulation", path = "/v1/tripwires/simulation", tag = "tripwires", security(("bearer" = [])),
+    responses((status = 200, body = SimulationState)))]
+pub async fn get_simulation(State(s): State<AppState>, p: Principal) -> ApiResult<Json<SimulationState>> {
+    p.require_public()?;
+    Ok(Json(sim_state(&s)))
+}
+
+/// Switch the simulated sound tripwire on or off (admin). We have no real units in the
+/// field, so tripwire alerts and cases only appear while this is on. Persists across restarts.
+#[utoipa::path(put, operation_id = "set_tripwire_simulation", path = "/v1/tripwires/simulation", tag = "tripwires", security(("bearer" = [])),
+    request_body = SetSimulation, responses((status = 200, body = SimulationState)))]
+pub async fn set_simulation(State(s): State<AppState>, p: Principal, Json(req): Json<SetSimulation>) -> ApiResult<Json<SimulationState>> {
+    p.require_public()?;
+    p.require(Role::Admin)?;
+    if !s.tripwire_sim.available {
+        return Err(ApiError::Conflict(format!("the server's Kinéis source is '{}', not mock; the simulation is unavailable", s.info.kineis_source)));
+    }
+    s.store.set_setting(TripwireSimulation::SETTING, &req.enabled, p.user_id).await?;
+    sync_sim_tripwire(&s.store, req.enabled).await?;
+    s.tripwire_sim.enabled.send_if_modified(|v| std::mem::replace(v, req.enabled) != req.enabled);
+    s.store.audit(Some(p.org_id), p.user_id, p.api_key_id, "tripwire.simulation", None, json!({"enabled": req.enabled})).await;
+    Ok(Json(sim_state(&s)))
 }
 
 // ───────────── cases ─────────────

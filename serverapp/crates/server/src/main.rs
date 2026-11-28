@@ -15,7 +15,7 @@ use std::{
 };
 
 use anyhow::Context;
-use api::{AppState, AuthConfig, Jobs, ServerInfo};
+use api::{AppState, AuthConfig, Jobs, ServerInfo, TripwireSimulation};
 use chrono::{Duration, Utc};
 use clap::{Parser, Subcommand};
 use config::{AisSource, Config, KineisSource, RadarSource};
@@ -130,6 +130,12 @@ async fn wire(cfg: &Config, store: Store) -> anyhow::Result<Wiring> {
     let (radar_tx, radar_rx) = mpsc::channel(1024);
     let (bus, _) = broadcast::channel(1024);
     let rules = store.load_rules().await?;
+    let sim_on = store.setting::<bool>(TripwireSimulation::SETTING).await?.unwrap_or(false);
+    let tripwire_sim = TripwireSimulation {
+        available: cfg.kineis_source == KineisSource::Mock,
+        interval_min: cfg.kineis_mock_interval_min.max(1),
+        enabled: tokio::sync::watch::Sender::new(sim_on),
+    };
     let state = AppState {
         store,
         live: Arc::default(),
@@ -146,6 +152,7 @@ async fn wire(cfg: &Config, store: Store) -> anyhow::Result<Wiring> {
             kineis_source: format!("{:?}", cfg.kineis_source).to_lowercase(),
             gpsjam_source: format!("{:?}", cfg.gpsjam_source).to_lowercase(),
         }),
+        tripwire_sim: Arc::new(tripwire_sim),
     };
     Ok(Wiring { state, ingest_rx, report_rx, radar_rx, clock: Arc::new(AtomicI64::new(Utc::now().timestamp_millis())) })
 }
@@ -203,8 +210,10 @@ async fn serve(cfg: Config, store: Store) -> anyhow::Result<()> {
             tokio::spawn(ingest::kineis::run(c, tx.clone()));
         }
         KineisSource::Mock => {
-            ensure_mock_tripwire(&state.store).await?;
-            tokio::spawn(ingest::kineis::run_mock(1, std::time::Duration::from_secs(cfg.kineis_mock_interval_min.max(1) * 60), tx.clone()));
+            let sim = &state.tripwire_sim;
+            api::routes::tripwires::sync_sim_tripwire(&state.store, sim.is_enabled()).await?;
+            let every = std::time::Duration::from_secs(sim.interval_min * 60);
+            tokio::spawn(ingest::kineis::run_mock(TripwireSimulation::NODE_ID as u16, every, sim.enabled.subscribe(), tx.clone()));
         }
         KineisSource::None => {}
     }
@@ -258,14 +267,6 @@ async fn shutdown() {
     tracing::info!("shutting down");
 }
 
-async fn ensure_mock_tripwire(store: &Store) -> anyhow::Result<()> {
-    if !store.tripwires().await?.iter().any(|t| t.node_id == 1) {
-        let (lat, lon) = ingest::mock::TRIPWIRE;
-        store.upsert_tripwire(1, "Sulina branch (mock)", lat, lon, true).await?;
-    }
-    Ok(())
-}
-
 async fn bootstrap(store: &Store, email: &str, password: &str, org: &str, demo: bool) -> anyhow::Result<()> {
     api::auth::validate_password(password).map_err(|e| anyhow::anyhow!("{e}"))?;
     let op = match store.org_by_name(org).await? {
@@ -295,8 +296,8 @@ async fn bootstrap(store: &Store, email: &str, password: &str, org: &str, demo: 
             }
             println!("demo org '{name}' with admin {user} (same password)");
         }
-        ensure_mock_tripwire(store).await?;
-        println!("demo tripwire node 1 registered at the Sulina branch");
+        api::routes::tripwires::ensure_sim_tripwire(store).await?;
+        println!("demo tripwire node 1 registered at the Sulina branch (simulation off until switched on in the app)");
     }
     Ok(())
 }

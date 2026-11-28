@@ -109,14 +109,33 @@ fn decode_text(s: &str) -> Option<Vec<u8>> {
     base64::engine::general_purpose::STANDARD.decode(&compact).ok().filter(|b| b.len() == PAYLOAD_LEN)
 }
 
-/// Periodic synthetic tripwire alerts for demos.
-pub async fn run_mock(node_id: u16, every: Duration, tx: Tx) {
+/// Delay before the first simulated alert after the simulation is switched on.
+pub const MOCK_FIRST_AFTER_ENABLE: Duration = Duration::from_secs(30);
+
+/// Periodic synthetic tripwire alerts for demos, sent only while `enabled` is true.
+pub async fn run_mock(node_id: u16, every: Duration, mut enabled: tokio::sync::watch::Receiver<bool>, tx: Tx) {
     use kineis_codec::{EventType, TripwirePayload};
     let mut seq: u16 = 0;
-    // First alert after one interval, so mock AIS/radar history exists by then.
-    let mut tick = tokio::time::interval_at(tokio::time::Instant::now() + every, every);
+    // Enabled at startup: first alert after one interval, so mock AIS/radar history exists by then.
+    let mut delay = every;
     loop {
-        tick.tick().await;
+        if !*enabled.borrow_and_update() {
+            if enabled.changed().await.is_err() {
+                return;
+            }
+            delay = MOCK_FIRST_AFTER_ENABLE;
+            continue;
+        }
+        tokio::select! {
+            _ = tokio::time::sleep(delay) => {}
+            r = enabled.changed() => {
+                if r.is_err() {
+                    return;
+                }
+                continue;
+            }
+        }
+        delay = every;
         seq = seq.wrapping_add(1);
         let now = Utc::now();
         let event_type = if seq.is_multiple_of(6) { EventType::Heartbeat } else { EventType::Engine };

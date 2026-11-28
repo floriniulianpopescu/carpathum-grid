@@ -10,7 +10,7 @@ The desktop app for duty officers and compliance analysts. It's a Tauri 2 app: R
 | **Map** | Live vessels coloured by verdict (normal / jammed / dark / suspicious), updated over WebSocket. Layer toggles for anomalies (24 h), GPSJam interference and dark Sentinel-1 targets (7 days). A live anomaly feed. Light and dark basemaps follow the app theme. |
 | **Vessel panel** | Click a ship, or use the search box (name, MMSI or IMO): identity, live position, lifetime history (jammed / suspicious / dark / violations), its 90-day anomaly timeline with plain-language reasons, its 24 h track on the map, and **Screen voyage**, which orders a report. |
 | **Reports** | Your organisation's reports: verdict, 0–100 risk, the reasons, Sentinel-1 checks (*confirmed* or *not at reported position*), the anomaly timeline and data limits. Record the decision (clear / violation), which feeds rule tuning. |
-| **Cases** | Public-sector organisations only (Border Police). Tripwire + dark-radar cases with risk; assign to a user, record the inspection result. Also tripwire units with battery level, and recent Kinéis messages. |
+| **Cases** | Public-sector organisations only (Border Police). Tripwire + dark-radar cases with risk; assign to a user, record the inspection result. Also tripwire units with battery level, and recent Kinéis messages. A checkbox switches the **simulated sound tripwire** on or off (admins; no real units are planted yet, so it's off by default). |
 | **Status** | Which data sources are live or mocked, ingestion counters, database size, WebSocket state and who you're signed in as. |
 
 Notifications: a finished report and a tripwire alert raise an in-app toast and a native OS notification.
