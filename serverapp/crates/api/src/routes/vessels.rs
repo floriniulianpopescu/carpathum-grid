@@ -22,7 +22,7 @@ pub struct SearchQuery {
 }
 
 /// Find vessels by MMSI, IMO or name.
-#[utoipa::path(get, path = "/v1/vessels", tag = "vessels", security(("bearer" = [])), params(SearchQuery), responses((status = 200, body = Vec<Vessel>)))]
+#[utoipa::path(get, operation_id = "search_vessels", path = "/v1/vessels", tag = "vessels", security(("bearer" = [])), params(SearchQuery), responses((status = 200, body = Vec<Vessel>)))]
 pub async fn search(State(s): State<AppState>, _p: Principal, Query(q): Query<SearchQuery>) -> ApiResult<Json<Vec<Vessel>>> {
     if q.q.trim().len() < 2 {
         return Err(ApiError::BadRequest("q must have at least 2 characters".into()));
@@ -38,7 +38,7 @@ pub struct VesselDetail {
     pub live: Option<LivePosition>,
 }
 
-#[utoipa::path(get, path = "/v1/vessels/{mmsi}", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path)), responses((status = 200, body = VesselDetail)))]
+#[utoipa::path(get, operation_id = "get_vessel", path = "/v1/vessels/{mmsi}", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path)), responses((status = 200, body = VesselDetail)))]
 pub async fn get(State(s): State<AppState>, _p: Principal, Path(mmsi): Path<Mmsi>) -> ApiResult<Json<VesselDetail>> {
     let vessel = s.store.vessel(mmsi).await?.ok_or(ApiError::NotFound)?;
     Ok(Json(VesselDetail { vessel, live: s.live.get(mmsi) }))
@@ -66,7 +66,7 @@ fn window(q: &WindowQuery, default: Duration, max: Duration) -> ApiResult<(DateT
     Ok((from, to))
 }
 
-#[utoipa::path(get, path = "/v1/vessels/{mmsi}/track", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path), WindowQuery),
+#[utoipa::path(get, operation_id = "get_vessel_track", path = "/v1/vessels/{mmsi}/track", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path), WindowQuery),
     responses((status = 200, body = Vec<TrackPoint>)))]
 pub async fn track(State(s): State<AppState>, _p: Principal, Path(mmsi): Path<Mmsi>, Query(q): Query<WindowQuery>) -> ApiResult<Json<Vec<TrackPoint>>> {
     let (from, to) = window(&q, Duration::hours(24), Duration::days(366))?;
@@ -74,7 +74,7 @@ pub async fn track(State(s): State<AppState>, _p: Principal, Path(mmsi): Path<Mm
 }
 
 /// The vessel's anomaly timeline.
-#[utoipa::path(get, path = "/v1/vessels/{mmsi}/events", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path), WindowQuery),
+#[utoipa::path(get, operation_id = "list_vessel_events", path = "/v1/vessels/{mmsi}/events", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path), WindowQuery),
     responses((status = 200, body = Vec<VesselEvent>)))]
 pub async fn events(State(s): State<AppState>, _p: Principal, Path(mmsi): Path<Mmsi>, Query(q): Query<WindowQuery>) -> ApiResult<Json<Vec<VesselEvent>>> {
     let (from, to) = window(&q, Duration::days(90), Duration::days(366))?;
@@ -82,7 +82,7 @@ pub async fn events(State(s): State<AppState>, _p: Principal, Path(mmsi): Path<M
 }
 
 /// Lifetime record: how often dark, jammed or suspicious, and where.
-#[utoipa::path(get, path = "/v1/vessels/{mmsi}/history", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path)),
+#[utoipa::path(get, operation_id = "get_vessel_history", path = "/v1/vessels/{mmsi}/history", tag = "vessels", security(("bearer" = [])), params(("mmsi" = i64, Path)),
     responses((status = 200, body = VesselHistory)))]
 pub async fn history(State(s): State<AppState>, _p: Principal, Path(mmsi): Path<Mmsi>) -> ApiResult<Json<VesselHistory>> {
     Ok(Json(s.store.vessel_history(mmsi).await?))

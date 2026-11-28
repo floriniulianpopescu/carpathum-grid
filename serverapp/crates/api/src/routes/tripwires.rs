@@ -18,7 +18,7 @@ use crate::{
 };
 
 /// Registered Kinéis tripwire units.
-#[utoipa::path(get, path = "/v1/tripwires", tag = "tripwires", security(("bearer" = [])), responses((status = 200, body = Vec<Tripwire>)))]
+#[utoipa::path(get, operation_id = "list_tripwires", path = "/v1/tripwires", tag = "tripwires", security(("bearer" = [])), responses((status = 200, body = Vec<Tripwire>)))]
 pub async fn list(State(s): State<AppState>, p: Principal) -> ApiResult<Json<Vec<Tripwire>>> {
     p.require_public()?;
     Ok(Json(s.store.tripwires().await?))
@@ -38,7 +38,7 @@ fn yes() -> bool {
 }
 
 /// Register or move a tripwire. The node id is the one in the payload (bytes 17–18).
-#[utoipa::path(put, path = "/v1/tripwires/{node_id}", tag = "tripwires", security(("bearer" = [])), params(("node_id" = i32, Path)),
+#[utoipa::path(put, operation_id = "upsert_tripwire", path = "/v1/tripwires/{node_id}", tag = "tripwires", security(("bearer" = [])), params(("node_id" = i32, Path)),
     request_body = UpsertTripwire, responses((status = 200, body = Tripwire)))]
 pub async fn upsert(State(s): State<AppState>, p: Principal, Path(node_id): Path<i32>, Json(req): Json<UpsertTripwire>) -> ApiResult<Json<Tripwire>> {
     p.require_public()?;
@@ -57,7 +57,7 @@ pub struct AlertsQuery {
     pub limit: Option<i64>,
 }
 
-#[utoipa::path(get, path = "/v1/tripwires/alerts", tag = "tripwires", security(("bearer" = [])), params(AlertsQuery), responses((status = 200, body = Vec<TripwireAlert>)))]
+#[utoipa::path(get, operation_id = "list_tripwire_alerts", path = "/v1/tripwires/alerts", tag = "tripwires", security(("bearer" = [])), params(AlertsQuery), responses((status = 200, body = Vec<TripwireAlert>)))]
 pub async fn alerts(State(s): State<AppState>, p: Principal, Query(q): Query<AlertsQuery>) -> ApiResult<Json<Vec<TripwireAlert>>> {
     p.require_public()?;
     Ok(Json(s.store.alerts(q.since, q.limit.unwrap_or(200)).await?))
@@ -73,7 +73,7 @@ pub struct InjectMessage {
 
 /// Push a raw Kinéis payload into the pipeline: for platform webhooks or manual
 /// testing when MQTT is unavailable.
-#[utoipa::path(post, path = "/v1/tripwires/messages", tag = "tripwires", security(("bearer" = [])), request_body = InjectMessage, responses((status = 202)))]
+#[utoipa::path(post, operation_id = "inject_tripwire_message", path = "/v1/tripwires/messages", tag = "tripwires", security(("bearer" = [])), request_body = InjectMessage, responses((status = 202)))]
 pub async fn inject(State(s): State<AppState>, p: Principal, Json(req): Json<InjectMessage>) -> ApiResult<StatusCode> {
     p.require_public()?;
     p.require(Role::Analyst)?;
@@ -104,13 +104,13 @@ pub struct CasesQuery {
 }
 
 /// Cases linking tripwire alerts with dark radar targets.
-#[utoipa::path(get, path = "/v1/cases", tag = "cases", security(("bearer" = [])), params(CasesQuery), responses((status = 200, body = Vec<Case>)))]
+#[utoipa::path(get, operation_id = "list_cases", path = "/v1/cases", tag = "cases", security(("bearer" = [])), params(CasesQuery), responses((status = 200, body = Vec<Case>)))]
 pub async fn cases(State(s): State<AppState>, p: Principal, Query(q): Query<CasesQuery>) -> ApiResult<Json<Vec<Case>>> {
     p.require_public()?;
     Ok(Json(s.store.cases(q.status, q.limit.unwrap_or(100)).await?))
 }
 
-#[utoipa::path(get, path = "/v1/cases/{id}", tag = "cases", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 200, body = Case)))]
+#[utoipa::path(get, operation_id = "get_case", path = "/v1/cases/{id}", tag = "cases", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 200, body = Case)))]
 pub async fn case(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>) -> ApiResult<Json<Case>> {
     p.require_public()?;
     Ok(Json(s.store.case(id).await?.ok_or(ApiError::NotFound)?))
@@ -133,7 +133,7 @@ mod double_option {
 }
 
 /// Assign a case to a patrol or change its status.
-#[utoipa::path(patch, path = "/v1/cases/{id}", tag = "cases", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = UpdateCase,
+#[utoipa::path(patch, operation_id = "update_case", path = "/v1/cases/{id}", tag = "cases", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = UpdateCase,
     responses((status = 200, body = Case)))]
 pub async fn update_case(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>, Json(req): Json<UpdateCase>) -> ApiResult<Json<Case>> {
     p.require_public()?;
@@ -158,7 +158,7 @@ pub struct CaseOutcome {
 }
 
 /// Mark the inspection result ("clear" or "violation") and close the case.
-#[utoipa::path(post, path = "/v1/cases/{id}/outcome", tag = "cases", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = CaseOutcome,
+#[utoipa::path(post, operation_id = "set_case_outcome", path = "/v1/cases/{id}/outcome", tag = "cases", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = CaseOutcome,
     responses((status = 200, body = Case)))]
 pub async fn case_outcome(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>, Json(req): Json<CaseOutcome>) -> ApiResult<Json<Case>> {
     p.require_public()?;

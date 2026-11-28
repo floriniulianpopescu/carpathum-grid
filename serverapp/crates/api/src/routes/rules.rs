@@ -12,14 +12,14 @@ use crate::{
 };
 
 /// Current engine thresholds and scoring weights.
-#[utoipa::path(get, path = "/v1/rules", tag = "rules", security(("bearer" = [])), responses((status = 200, body = Object)))]
+#[utoipa::path(get, operation_id = "get_rules", path = "/v1/rules", tag = "rules", security(("bearer" = [])), responses((status = 200, body = Object)))]
 pub async fn get(State(s): State<AppState>, p: Principal) -> ApiResult<Json<Rules>> {
     p.require(Role::Admin)?;
     Ok(Json(s.rules()))
 }
 
 /// Replace rules (superadmin). Missing fields fall back to defaults.
-#[utoipa::path(put, path = "/v1/rules", tag = "rules", security(("bearer" = [])), request_body = Object, responses((status = 200, body = Object)))]
+#[utoipa::path(put, operation_id = "put_rules", path = "/v1/rules", tag = "rules", security(("bearer" = [])), request_body = Object, responses((status = 200, body = Object)))]
 pub async fn put(State(s): State<AppState>, p: Principal, Json(v): Json<Value>) -> ApiResult<Json<Rules>> {
     p.require(Role::Superadmin)?;
     let rules: Rules = serde_json::from_value(v).map_err(|e| ApiError::BadRequest(format!("invalid rules: {e}")))?;
@@ -42,7 +42,7 @@ pub struct OutcomeStat {
 }
 
 /// How verdicts held up against inspection outcomes; the input for tuning.
-#[utoipa::path(get, path = "/v1/rules/outcomes", tag = "rules", security(("bearer" = [])), responses((status = 200, body = Vec<OutcomeStat>)))]
+#[utoipa::path(get, operation_id = "get_rule_outcomes", path = "/v1/rules/outcomes", tag = "rules", security(("bearer" = [])), responses((status = 200, body = Vec<OutcomeStat>)))]
 pub async fn outcomes(State(s): State<AppState>, p: Principal) -> ApiResult<Json<Vec<OutcomeStat>>> {
     p.require(Role::Admin)?;
     Ok(Json(

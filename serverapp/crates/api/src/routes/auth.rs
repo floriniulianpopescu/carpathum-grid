@@ -67,7 +67,7 @@ async fn tokens_for(s: &AppState, user: &store::auth::UserRow) -> ApiResult<Toke
 }
 
 /// Exchange email + password for tokens.
-#[utoipa::path(post, path = "/v1/auth/login", tag = "auth", request_body = LoginRequest,
+#[utoipa::path(post, operation_id = "login", path = "/v1/auth/login", tag = "auth", request_body = LoginRequest,
     responses((status = 200, body = TokenResponse), (status = 401, body = crate::error::ErrorBody)))]
 pub async fn login(State(s): State<AppState>, Json(req): Json<LoginRequest>) -> ApiResult<Json<TokenResponse>> {
     let user = s.store.user_by_email(req.email.trim()).await?;
@@ -90,7 +90,7 @@ pub async fn login(State(s): State<AppState>, Json(req): Json<LoginRequest>) -> 
 }
 
 /// Rotate a refresh token into a new token pair.
-#[utoipa::path(post, path = "/v1/auth/refresh", tag = "auth", request_body = RefreshRequest,
+#[utoipa::path(post, operation_id = "refresh_token", path = "/v1/auth/refresh", tag = "auth", request_body = RefreshRequest,
     responses((status = 200, body = TokenResponse), (status = 401, body = crate::error::ErrorBody)))]
 pub async fn refresh(State(s): State<AppState>, Json(req): Json<RefreshRequest>) -> ApiResult<Json<TokenResponse>> {
     let uid = s.store.take_refresh(&auth::sha256(&req.refresh_token)).await?.ok_or(ApiError::Unauthorized)?;
@@ -99,14 +99,14 @@ pub async fn refresh(State(s): State<AppState>, Json(req): Json<RefreshRequest>)
 }
 
 /// Revoke all refresh tokens of the current user.
-#[utoipa::path(post, path = "/v1/auth/logout", tag = "auth", security(("bearer" = [])), responses((status = 204)))]
+#[utoipa::path(post, operation_id = "logout", path = "/v1/auth/logout", tag = "auth", security(("bearer" = [])), responses((status = 204)))]
 pub async fn logout(State(s): State<AppState>, p: Principal) -> ApiResult<StatusCode> {
     s.store.revoke_user_tokens(p.user()?).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
 /// The authenticated principal.
-#[utoipa::path(get, path = "/v1/auth/me", tag = "auth", security(("bearer" = [])), responses((status = 200, body = Me)))]
+#[utoipa::path(get, operation_id = "get_me", path = "/v1/auth/me", tag = "auth", security(("bearer" = [])), responses((status = 200, body = Me)))]
 pub async fn me(State(s): State<AppState>, p: Principal) -> ApiResult<Json<Me>> {
     let user = match p.user_id {
         Some(id) => s.store.user(id).await?,

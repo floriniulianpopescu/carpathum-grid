@@ -69,13 +69,13 @@ fn check_role_grant(p: &Principal, role: Role) -> ApiResult<()> {
 }
 
 /// Users in your organisation (all users for superadmins).
-#[utoipa::path(get, path = "/v1/users", tag = "admin", security(("bearer" = [])), responses((status = 200, body = Vec<UserDto>)))]
+#[utoipa::path(get, operation_id = "list_users", path = "/v1/users", tag = "admin", security(("bearer" = [])), responses((status = 200, body = Vec<UserDto>)))]
 pub async fn list_users(State(s): State<AppState>, p: Principal) -> ApiResult<Json<Vec<UserDto>>> {
     p.require(Role::Admin)?;
     Ok(Json(s.store.users(p.org_scope()).await?.into_iter().map(Into::into).collect()))
 }
 
-#[utoipa::path(post, path = "/v1/users", tag = "admin", security(("bearer" = [])), request_body = CreateUser, responses((status = 201, body = UserDto)))]
+#[utoipa::path(post, operation_id = "create_user", path = "/v1/users", tag = "admin", security(("bearer" = [])), request_body = CreateUser, responses((status = 201, body = UserDto)))]
 pub async fn create_user(State(s): State<AppState>, p: Principal, Json(req): Json<CreateUser>) -> ApiResult<(StatusCode, Json<UserDto>)> {
     p.require(Role::Admin)?;
     check_role_grant(&p, req.role)?;
@@ -102,7 +102,7 @@ async fn load_scoped_user(s: &AppState, p: &Principal, id: Uuid) -> ApiResult<st
     Ok(u)
 }
 
-#[utoipa::path(patch, path = "/v1/users/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)),
+#[utoipa::path(patch, operation_id = "update_user", path = "/v1/users/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)),
     request_body = UpdateUser, responses((status = 200, body = UserDto)))]
 pub async fn update_user(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>, Json(req): Json<UpdateUser>) -> ApiResult<Json<UserDto>> {
     let is_self = p.user_id == Some(id);
@@ -138,7 +138,7 @@ pub async fn update_user(State(s): State<AppState>, p: Principal, Path(id): Path
     Ok(Json(u.into()))
 }
 
-#[utoipa::path(delete, path = "/v1/users/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 204)))]
+#[utoipa::path(delete, operation_id = "delete_user", path = "/v1/users/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 204)))]
 pub async fn delete_user(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>) -> ApiResult<StatusCode> {
     p.require(Role::Admin)?;
     if p.user_id == Some(id) {
@@ -192,13 +192,13 @@ pub struct CreatedApiKey {
     pub key: String,
 }
 
-#[utoipa::path(get, path = "/v1/api-keys", tag = "admin", security(("bearer" = [])), responses((status = 200, body = Vec<ApiKeyDto>)))]
+#[utoipa::path(get, operation_id = "list_api_keys", path = "/v1/api-keys", tag = "admin", security(("bearer" = [])), responses((status = 200, body = Vec<ApiKeyDto>)))]
 pub async fn list_keys(State(s): State<AppState>, p: Principal) -> ApiResult<Json<Vec<ApiKeyDto>>> {
     p.require(Role::Admin)?;
     Ok(Json(s.store.api_keys(p.org_id).await?.into_iter().map(Into::into).collect()))
 }
 
-#[utoipa::path(post, path = "/v1/api-keys", tag = "admin", security(("bearer" = [])), request_body = CreateApiKey, responses((status = 201, body = CreatedApiKey)))]
+#[utoipa::path(post, operation_id = "create_api_key", path = "/v1/api-keys", tag = "admin", security(("bearer" = [])), request_body = CreateApiKey, responses((status = 201, body = CreatedApiKey)))]
 pub async fn create_key(State(s): State<AppState>, p: Principal, Json(req): Json<CreateApiKey>) -> ApiResult<(StatusCode, Json<CreatedApiKey>)> {
     p.require(Role::Admin)?;
     p.user()?;
@@ -211,7 +211,7 @@ pub async fn create_key(State(s): State<AppState>, p: Principal, Json(req): Json
     Ok((StatusCode::CREATED, Json(CreatedApiKey { info: row.into(), key })))
 }
 
-#[utoipa::path(delete, path = "/v1/api-keys/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 204)))]
+#[utoipa::path(delete, operation_id = "revoke_api_key", path = "/v1/api-keys/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 204)))]
 pub async fn revoke_key(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>) -> ApiResult<StatusCode> {
     p.require(Role::Admin)?;
     if !s.store.revoke_api_key(p.org_id, id).await? {
@@ -237,13 +237,13 @@ pub struct CreateOrg {
     pub kind: OrgKind,
 }
 
-#[utoipa::path(get, path = "/v1/orgs", tag = "admin", security(("bearer" = [])), responses((status = 200, body = Vec<OrgDto>)))]
+#[utoipa::path(get, operation_id = "list_orgs", path = "/v1/orgs", tag = "admin", security(("bearer" = [])), responses((status = 200, body = Vec<OrgDto>)))]
 pub async fn list_orgs(State(s): State<AppState>, p: Principal) -> ApiResult<Json<Vec<OrgDto>>> {
     p.require(Role::Superadmin)?;
     Ok(Json(s.store.orgs().await?.into_iter().map(|o| OrgDto { id: o.id, name: o.name, kind: o.kind, created_at: o.created_at }).collect()))
 }
 
-#[utoipa::path(post, path = "/v1/orgs", tag = "admin", security(("bearer" = [])), request_body = CreateOrg, responses((status = 201, body = OrgDto)))]
+#[utoipa::path(post, operation_id = "create_org", path = "/v1/orgs", tag = "admin", security(("bearer" = [])), request_body = CreateOrg, responses((status = 201, body = OrgDto)))]
 pub async fn create_org(State(s): State<AppState>, p: Principal, Json(req): Json<CreateOrg>) -> ApiResult<(StatusCode, Json<OrgDto>)> {
     p.require(Role::Superadmin)?;
     let o = s.store.create_org(req.name.trim(), req.kind).await?;

@@ -27,7 +27,7 @@ pub struct CreateReport {
 
 /// Order a voyage screening report. Returns immediately with `status: pending`;
 /// a `report_ready` WebSocket event follows (or poll `GET /v1/reports/{id}`).
-#[utoipa::path(post, path = "/v1/reports", tag = "reports", security(("bearer" = [])), request_body = CreateReport,
+#[utoipa::path(post, operation_id = "create_report", path = "/v1/reports", tag = "reports", security(("bearer" = [])), request_body = CreateReport,
     responses((status = 202, body = Report), (status = 503, body = crate::error::ErrorBody)))]
 pub async fn create(State(s): State<AppState>, p: Principal, Json(req): Json<CreateReport>) -> ApiResult<(StatusCode, Json<Report>)> {
     p.require(Role::Analyst)?;
@@ -56,13 +56,13 @@ pub struct ListQuery {
 }
 
 /// Your organisation's reports, newest first (without evidence).
-#[utoipa::path(get, path = "/v1/reports", tag = "reports", security(("bearer" = [])), params(ListQuery), responses((status = 200, body = Vec<Report>)))]
+#[utoipa::path(get, operation_id = "list_reports", path = "/v1/reports", tag = "reports", security(("bearer" = [])), params(ListQuery), responses((status = 200, body = Vec<Report>)))]
 pub async fn list(State(s): State<AppState>, p: Principal, Query(q): Query<ListQuery>) -> ApiResult<Json<Vec<Report>>> {
     Ok(Json(s.store.reports(p.org_scope(), q.mmsi, q.limit.unwrap_or(50), q.offset.unwrap_or(0)).await?))
 }
 
 /// A full report with evidence.
-#[utoipa::path(get, path = "/v1/reports/{id}", tag = "reports", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 200, body = Report)))]
+#[utoipa::path(get, operation_id = "get_report", path = "/v1/reports/{id}", tag = "reports", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 200, body = Report)))]
 pub async fn get(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>) -> ApiResult<Json<Report>> {
     Ok(Json(s.store.report(p.org_scope(), id).await?.ok_or(ApiError::NotFound)?))
 }
@@ -74,7 +74,7 @@ pub struct OutcomeRequest {
 }
 
 /// Record the decision outcome; it feeds rule tuning.
-#[utoipa::path(post, path = "/v1/reports/{id}/outcome", tag = "reports", security(("bearer" = [])), params(("id" = Uuid, Path)),
+#[utoipa::path(post, operation_id = "set_report_outcome", path = "/v1/reports/{id}/outcome", tag = "reports", security(("bearer" = [])), params(("id" = Uuid, Path)),
     request_body = OutcomeRequest, responses((status = 200, body = Report)))]
 pub async fn outcome(State(s): State<AppState>, p: Principal, Path(id): Path<Uuid>, Json(req): Json<OutcomeRequest>) -> ApiResult<Json<Report>> {
     p.require(Role::Analyst)?;

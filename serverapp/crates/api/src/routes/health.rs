@@ -13,7 +13,7 @@ pub struct Health {
 }
 
 /// Liveness + database check (no auth).
-#[utoipa::path(get, path = "/health", tag = "system", responses((status = 200, body = Health)))]
+#[utoipa::path(get, operation_id = "health", path = "/health", tag = "system", responses((status = 200, body = Health)))]
 pub async fn health(State(s): State<AppState>) -> Json<Health> {
     let db = s.store.ping().await.is_ok();
     Json(Health { status: if db { "ok" } else { "degraded" }, version: s.info.version, database: db })
@@ -43,7 +43,7 @@ pub struct Status {
 }
 
 /// Ingestion counters and data sources.
-#[utoipa::path(get, path = "/v1/status", tag = "system", security(("bearer" = [])), responses((status = 200, body = Status)))]
+#[utoipa::path(get, operation_id = "get_status", path = "/v1/status", tag = "system", security(("bearer" = [])), responses((status = 200, body = Status)))]
 pub async fn status(State(s): State<AppState>, _p: Principal) -> ApiResult<Json<Status>> {
     let c = &s.live.counters;
     Ok(Json(Status {

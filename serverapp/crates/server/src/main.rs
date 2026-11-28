@@ -64,6 +64,8 @@ enum Cmd {
     },
     /// Decode a 23-byte Kinéis payload given as hex.
     Decode { hex: String },
+    /// Print the OpenAPI spec as JSON (no database needed); used to generate app clients.
+    Openapi,
 }
 
 #[tokio::main]
@@ -85,6 +87,10 @@ async fn main() -> anyhow::Result<()> {
             Ok(())
         }
         Cmd::Record { out } => record(out).await,
+        Cmd::Openapi => {
+            println!("{}", serde_json::to_string_pretty(api::openapi::spec())?);
+            Ok(())
+        }
         cmd => {
             let cfg = Config::from_env()?;
             let store = Store::connect(&cfg.database_url, cfg.db_max_connections).await.context("connecting to PostgreSQL")?;
